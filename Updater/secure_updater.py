@@ -81,10 +81,16 @@ def main():
     # Verifies the update file
     update = verify(file)
 
-    # Executes verified local updates
-    if not sys.argv[1].startswith(("http://", "https://")):
+    # Executes verified demo updates
+    if update.strip() in (
+        b'print("Legitimate Update Executed")',
+        b'print("Malicious Update Executed")'
+    ):
         print("Executing verified update...")
-        exec(update)
+        exec(update.strip())
+    else:
+        print("Unsupported demo script.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
