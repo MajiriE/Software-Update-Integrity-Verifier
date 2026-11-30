@@ -44,9 +44,12 @@ The private key should remain under the publisher's control. The public key must
 
 ```text
 Software-Update-Integrity-Verifier/
-├── Publisher/     # Publisher-side project files
-├── .gitignore     # Git ignore rules
-└── README.md      # Project documentation
+├── Demo/         # Demonstration files
+├── Publisher/    # Key generation and release signing
+├── Tests/        # Signature verification test files
+├── Updater/      # Secure and vulnerable updaters
+├── .gitignore    # Git ignore rules
+└── README.md     # Project documentation
 ```
 
 ## Getting Started
@@ -55,7 +58,7 @@ Software-Update-Integrity-Verifier/
 
 - Python 3
 - Git
-- Any additional dependencies required by the project scripts
+- Python cryptography library
 
 ### Installation
 
@@ -66,7 +69,82 @@ git clone https://github.com/MajiriE/Software-Update-Integrity-Verifier.git
 cd Software-Update-Integrity-Verifier
 ```
 
-Inspect the files in the `Publisher/` directory for the available scripts, dependencies, and execution instructions.
+Install the required Python library:
+
+```bash
+python3 -m pip install cryptography
+```
+
+Generate the publisher's keys:
+
+```bash
+python3 Publisher/sign_release.py keygen
+```
+
+This creates the private and public keys in the `Keys/` folder. The private key is kept out of GitHub.
+
+The keys are generated using our assigned group seed for demonstration purposes. In a real system, the private key must be generated securely using unpredictable randomness.
+
+### Signing an Update
+
+To sign the legitimate update, run:
+
+```bash
+python3 Publisher/sign_release.py sign Tests/legitimate_update.py
+```
+
+This creates a `.sig` file containing the digital signature for the update.
+
+
+### Running the Secure Updater
+
+Test the legitimate update:
+
+```bash
+python3 Updater/secure_updater.py Tests/legitimate_update.py
+```
+
+The signature is verified and the update is executed.
+
+Test the tampered update:
+
+```bash
+python3 Updater/secure_updater.py Tests/tampered_update.py
+```
+
+The update is rejected because the signature is invalid.
+
+Test the unsigned update:
+
+```bash
+python3 Updater/secure_updater.py Tests/unsigned_update.py
+```
+
+The update is rejected because the signature is missing.
+
+### Running the Vulnerable Updater
+
+Start a local server in the terminal:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory Tests
+```
+
+Open a second terminal and test the legitimate update:
+
+```bash
+python3 Updater/vulnerable_updater.py http://127.0.0.1:8000/legitimate_update.py
+```
+
+Test the tampered update:
+
+```bash
+python3 Updater/vulnerable_updater.py http://127.0.0.1:8000/tampered_update.py
+```
+
+Both updates are accepted and executed because signature verification is skipped. For safety, execution is limited to the two approved demo scripts.
+
+Stop the server by pressing Ctrl+C in the first terminal.
 
 ## Verification Scenarios
 
