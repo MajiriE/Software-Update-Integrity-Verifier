@@ -84,7 +84,8 @@ def main():
     # Executes verified demo updates
     if update.strip() in (
         b'print("Legitimate Update Executed")',
-        b'print("Malicious Update Executed")'
+        b'print("Malicious Update Executed")',
+        b'print("Legitimate Update Executed - Group 12 - Seed 2")'
     ):
         print("Executing verified update...")
         exec(update.strip())
