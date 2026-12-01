@@ -122,6 +122,31 @@ python3 Updater/secure_updater.py Tests/unsigned_update.py
 
 The update is rejected because the signature is missing.
 
+### Group 12 Personalized Release
+
+Our group seed is 12 % 10 = 2.
+
+Sign the personalized update:
+
+```bash
+python3 Publisher/sign_release.py sign Tests/group12_update.py
+```
+
+Test the personalized update:
+
+```bash
+python3 Updater/secure_updater.py Tests/group12_update.py
+```
+
+Expected output:
+
+```text
+Signature verified successfully.
+Executing verified update...
+Legitimate Update Executed - Group 12 - Seed 2
+```
+
+
 ### Running the Vulnerable Updater
 
 Start a local server in the terminal:
@@ -145,6 +170,27 @@ python3 Updater/vulnerable_updater.py http://127.0.0.1:8000/tampered_update.py
 Both updates are accepted and executed because signature verification is skipped. For safety, execution is limited to the two approved demo scripts.
 
 Stop the server by pressing Ctrl+C in the first terminal.
+
+### Testing the Secure Updater Over HTTP
+
+With the local server still running, test the legitimate update:
+
+```bash
+python3 Updater/secure_updater.py http://127.0.0.1:8000/legitimate_update.py
+```
+
+The signature is verified and the update is executed.
+
+Test the tampered update:
+
+```bash
+python3 Updater/secure_updater.py http://127.0.0.1:8000/tampered_update.py
+```
+
+The update is rejected because the signature is invalid.
+
+For demonstration safety, execution is currently limited to approved demo scripts.
+
 
 ## Verification Scenarios
 
